@@ -250,7 +250,7 @@ generator = "innodata-task-factory"
 
 [verifier]
 timeout_sec = 900.0
-environment_mode = "separate"
+environment_mode = "shared"
 collect = []
 
 [verifier.env]
