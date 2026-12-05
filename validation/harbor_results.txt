@@ -1,0 +1,8 @@
+click-bytesize-param-type        nop 0.0   oracle 1.0
+click-duration-param-type        nop 0.0   oracle 1.0
+click-echo-table-helper          nop 0.0   oracle 1.0
+click-group-command-aliases      nop 0.0   oracle 1.0
+click-prompt-max-attempts        nop 0.0   oracle 1.0
+
+harbor 0.25.x on GitHub Actions (Docker), 5/5 pass
+github.com/namangoyal3/click-task-factory/actions/runs/47560308379
