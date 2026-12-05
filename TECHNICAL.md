@@ -12,6 +12,6 @@
 
 **Reused components.** Harbor 0.25 (task format and validation), pytest, git. Task instructions and tests follow SWE-bench-style fail_to_pass and pass_to_pass lists.
 
-**AI tools declared.** Task proposals (instructions, solutions, tests) were written by an AI coding agent (Anthropic Claude-based assistant) working for the participant, then run through the gates above. The optional `llm` provider is untested.
+**AI tools declared.** Task proposals (instructions, solutions, tests) were written by an AI coding agent (Anthropic Claude-based assistant) working for the participant, then run through the gates above. The optional `llm` provider is untested. The demo video narration is synthetic speech (Sarvam AI Bulbul v3); slides were rendered from HTML with headless Chromium and the video assembled with ffmpeg.
 
 **Known limits.** Replay-mode proposals are fixed; a live model would produce other tasks. Mutation operators are simple, line-level and Python-only, and 100% is a result of test strengthening after a first honest run exposed survivors (an earlier version of the stage had a bug that inflated scores; see README). Harbor validation evidence is listed in `validation/`. Earlier revisions excluded one upstream test file in Docker; the cause was a missing `less` binary in the image, now installed, so nothing is excluded.

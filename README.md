@@ -39,3 +39,8 @@ Reward follows the spec: any regression gives 0.0, otherwise the share of passin
 
 - The five sample proposals in `factory/proposals/` were written by an AI coding agent and recorded, then replayed. The `llm` provider uses the same schema but was not exercised in the sample run.
 - `validate_local.py` is a Docker-free stand-in. Harbor results in `validation/` are the authority.
+
+## Demo assets
+
+- `demo.mp4`: narrated walkthrough of the deck. Narration is synthetic, generated with Sarvam AI text-to-speech (Bulbul v3). Slides rendered from HTML with headless Chromium; video assembled with ffmpeg.
+- `deck.pdf`: the same eight slides as a PDF.
