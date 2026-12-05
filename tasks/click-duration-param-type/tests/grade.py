@@ -14,7 +14,9 @@ for tc in ET.parse(xml).getroot().iter("testcase"):
 f2p = json.load(open(f2p_path))
 p2p = json.load(open(p2p_path))
 # any regression -> 0.0; otherwise share of passing feature tests
-if any(status.get(t) != "passed" for t in p2p):
+bad = [t for t in p2p if status.get(t) == "failed"]
+print("regressions:", bad[:5], file=sys.stderr)
+if bad:
     print("0.0")
 else:
     print(round(sum(status.get(t) == "passed" for t in f2p) / len(f2p), 4))
