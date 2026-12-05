@@ -1,0 +1,19 @@
+name: debug-oracle
+on:
+  push:
+    paths: [".github/workflows/*dbg*.yml"]
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "harbor==0.25.*"
+      - name: oracle on one task, dump everything
+        run: |
+          set +e
+          harbor run -p tasks/click-bytesize-param-type -a oracle -k 1 -o jobs/dbg --no-delete -y 2>&1 | tail -30
+          echo "#### FILES"; find jobs/dbg -type f | head -50
+          for f in $(find jobs/dbg -type f \( -path '*verifier*' -o -name 'exception*' -o -name 'trial.log' \) | head -12); do echo "#### $f"; head -c 3000 "$f"; echo; done
