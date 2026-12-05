@@ -1,0 +1,32 @@
+name: harbor-validate
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["unpack-bundle"]
+    types: [completed]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "harbor==0.25.*" && harbor --version && docker version --format '{{.Server.Version}}'
+      - name: nop and oracle on every task
+        run: |
+          set +e
+          mkdir -p jobs
+          for t in tasks/*/; do
+            n=$(basename "$t")
+            for agent in nop oracle; do
+              harbor run -p "$t" -a $agent -k 1 -o "jobs/$n-$agent" --no-delete -y > "jobs/$n-$agent.log" 2>&1
+              echo "== $n $agent exit=$?"
+              find "jobs/$n-$agent" -name result.json -exec grep -H -E '"(mean|reward|rewards|n_errors|n_trials)"' {} \; | head -8
+            done
+          done
+          echo "---- SUMMARY ----"
+          find jobs -name result.json | sort | while read f; do echo "$f"; python3 -c "import json,sys; d=json.load(open('$f')); print(json.dumps(d.get('stats', d))[:600])"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: harbor-jobs, path: jobs }
