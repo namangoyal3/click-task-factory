@@ -1,8 +1,8 @@
 # Validation evidence
 
-Harbor 0.25.x, run on GitHub Actions (Docker) with `harbor run -p tasks/<task> -a nop|oracle`.
+Run 47562291343 is on the final task set (strengthened tests, corrected mutation stage). The earlier run 47560308379 passed on the first task set. Harbor 0.25.x, run on GitHub Actions (Docker) with `harbor run -p tasks/<task> -a nop|oracle`.
 
-Run: https://github.com/namangoyal3/click-task-factory/actions/runs/47560308379
+Run: https://github.com/namangoyal3/click-task-factory/actions/runs/47562291343
 
 | task | nop | oracle |
 |---|---|---|
