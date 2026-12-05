@@ -1,0 +1,32 @@
+{
+ "id": "duration-param-type",
+ "title": "Duration parameter type",
+ "instruction": "# Add a duration parameter type\n\nAdd `click.DURATION`, an instance of a new `click.types.Duration` parameter type (exported from `click`), that converts compact duration strings into `datetime.timedelta` objects.\n\nRules:\n- Accepted syntax is one or more `<number><unit>` segments, optionally separated by whitespace, with units `d`, `h`, `m`, `s` (days, hours, minutes, seconds), e.g. `\"90s\"`, `\"1h30m\"`, `\"2d 4h\"`, `\"1.5h\"`.\n- Units are case-insensitive. Each unit may appear at most once, and segments must be in descending order of size (`d` before `h` before `m` before `s`). `\"30m1h\"` is invalid.\n- Numbers may be fractional (`\"0.5s\"` -> 500 ms).\n- A bare number with no unit (`\"90\"`) is interpreted as seconds. A `timedelta` input passes through unchanged. An `int` or `float` input is interpreted as seconds.\n- Empty strings, negative numbers, unknown units and repeated units fail with `BadParameter`: `'<value>' is not a valid duration.`\n- `Duration.name` is `\"duration\"` and its `repr` is `DURATION`.\n",
+ "edits": [
+  {
+   "file": "src/click/types.py",
+   "old": "BOOL: t.Final[BoolParamType] = BoolParamType()\n",
+   "new": "BOOL: t.Final[BoolParamType] = BoolParamType()\nDURATION: t.Final[Duration] = Duration()\n"
+  },
+  {
+   "file": "src/click/types.py",
+   "old": "class BoolParamType(ParamType[bool]):\n",
+   "new": "class Duration(ParamType[timedelta]):\n    \"\"\"Converts compact duration strings such as ``1h30m`` to\n    :class:`datetime.timedelta`.\"\"\"\n\n    name = \"duration\"\n\n    _segments = re.compile(r\"(\\d+(?:\\.\\d+)?)\\s*([dhms])\", re.IGNORECASE)\n    _order = \"dhms\"\n    _seconds = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> timedelta:\n        if isinstance(value, timedelta):\n            return value\n\n        if isinstance(value, (int, float)) and not isinstance(value, bool):\n            return timedelta(seconds=value)\n\n        text = str(value).strip()\n\n        if re.fullmatch(r\"\\d+(?:\\.\\d+)?\", text):\n            return timedelta(seconds=float(text))\n\n        total = 0.0\n        pos = 0\n        last = -1\n        valid = bool(text)\n\n        while valid and pos < len(text):\n            m = self._segments.match(text, pos)\n            if m is None:\n                valid = False\n                break\n            unit = m.group(2).lower()\n            index = self._order.index(unit)\n            if index <= last:\n                valid = False\n                break\n            last = index\n            total += float(m.group(1)) * self._seconds[unit]\n            pos = m.end()\n            while pos < len(text) and text[pos].isspace():\n                pos += 1\n\n        if not valid:\n            self.fail(_(\"{value!r} is not a valid duration.\").format(value=value), param, ctx)\n\n        return timedelta(seconds=total)\n\n    def __repr__(self) -> str:\n        return \"DURATION\"\n\n\nclass BoolParamType(ParamType[bool]):\n"
+  },
+  {
+   "file": "src/click/types.py",
+   "old": "import os\nimport stat\n",
+   "new": "import os\nimport re\nimport stat\n"
+  },
+  {
+   "file": "src/click/types.py",
+   "old": "from datetime import datetime\n",
+   "new": "from datetime import datetime\nfrom datetime import timedelta\n"
+  },
+  {
+   "file": "src/click/__init__.py",
+   "old": "from .types import DateTime as DateTime\n",
+   "new": "from .types import DateTime as DateTime\nfrom .types import DURATION as DURATION\n"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "echo-table-helper",
+ "title": "click.echo_table",
+ "instruction": "# Add a `click.echo_table` helper\n\nAdd `click.echo_table(rows, headers=None, *, file=None, err=False, color=None, align=None)` to `click.utils` and export it from `click`.\n\nBehavior:\n- `rows` is an iterable of row iterables. Cells are converted with `str()`; `None` becomes an empty string.\n- Columns are separated by two spaces. Each column is as wide as its widest cell (including its header), measured with `click.utils` ANSI-aware width so styled text lines up. Trailing whitespace is stripped from every line.\n- If `headers` is given, print it first, followed by a separator line made of `-` repeated to each column's width, joined by two spaces.\n- `align` is an optional string with one character per column: `l` (left, default) or `r` (right). A shorter string pads with `l`. Any other character raises `ValueError`.\n- Rows with fewer cells than the widest row are padded with empty cells. Rows with more cells than `headers` get blank header cells.\n- Output goes through `click.echo`, so `file`, `err` and `color` are passed through. With no rows and no headers nothing is printed.\n",
+ "edits": [
+  {
+   "file": "src/click/utils.py",
+   "old": "def echo(\n",
+   "new": "def echo_table(\n    rows: cabc.Iterable[cabc.Iterable[t.Any]],\n    headers: cabc.Sequence[t.Any] | None = None,\n    *,\n    file: t.IO[t.Any] | None = None,\n    err: bool = False,\n    color: bool | None = None,\n    align: str | None = None,\n) -> None:\n    \"\"\"Print rows as a column-aligned text table.\"\"\"\n    align = align or \"\"\n\n    if any(c not in \"lr\" for c in align):\n        raise ValueError(\"align may only contain 'l' and 'r'\")\n\n    def to_cell(x: t.Any) -> str:\n        return \"\" if x is None else str(x)\n\n    body = [[to_cell(c) for c in row] for row in rows]\n    head = [to_cell(c) for c in headers] if headers is not None else None\n    ncols = max([len(r) for r in body] + [len(head) if head else 0], default=0)\n\n    if ncols == 0:\n        return\n\n    def pad_row(row: list[str]) -> list[str]:\n        return row + [\"\"] * (ncols - len(row))\n\n    body = [pad_row(r) for r in body]\n\n    if head is not None:\n        head = pad_row(head)\n\n    widths = [\n        max(term_len(r[i]) for r in ([head] if head else []) + body)\n        for i in range(ncols)\n    ]\n\n    def fmt(row: list[str]) -> str:\n        parts = []\n        for i, cell in enumerate(row):\n            gap = \" \" * (widths[i] - term_len(cell))\n            right = i < len(align) and align[i] == \"r\"\n            parts.append(gap + cell if right else cell + gap)\n        return \"  \".join(parts).rstrip()\n\n    if head is not None:\n        echo(fmt(head), file=file, err=err, color=color)\n        echo(\"  \".join(\"-\" * w for w in widths), file=file, err=err, color=color)\n\n    for row in body:\n        echo(fmt(row), file=file, err=err, color=color)\n\n\ndef echo(\n"
+  },
+  {
+   "file": "src/click/utils.py",
+   "old": "from ._compat import strip_ansi\n",
+   "new": "from ._compat import strip_ansi\nfrom ._compat import term_len\n"
+  },
+  {
+   "file": "src/click/__init__.py",
+   "old": "from .utils import echo as echo\n",
+   "new": "from .utils import echo as echo\nfrom .utils import echo_table as echo_table\n"
+  }
+ ]
+}

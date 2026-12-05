@@ -1,0 +1,8 @@
+[
+ "tests.test_group_command_aliases::test_add_alias_errors",
+ "tests.test_group_command_aliases::test_alias_invokes_command",
+ "tests.test_group_command_aliases::test_aliases_mapping_and_list_commands",
+ "tests.test_group_command_aliases::test_group_aliases_for_subgroups",
+ "tests.test_group_command_aliases::test_help_shows_aliases",
+ "tests.test_group_command_aliases::test_info_name_is_canonical"
+]

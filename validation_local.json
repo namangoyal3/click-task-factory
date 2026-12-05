@@ -1,0 +1,27 @@
+{
+ "click-bytesize-param-type": {
+  "nop": 0.0,
+  "oracle": 1.0,
+  "ok": true
+ },
+ "click-duration-param-type": {
+  "nop": 0.0,
+  "oracle": 1.0,
+  "ok": true
+ },
+ "click-echo-table-helper": {
+  "nop": 0.0,
+  "oracle": 1.0,
+  "ok": true
+ },
+ "click-group-command-aliases": {
+  "nop": 0.0,
+  "oracle": 1.0,
+  "ok": true
+ },
+ "click-prompt-max-attempts": {
+  "nop": 0.0,
+  "oracle": 1.0,
+  "ok": true
+ }
+}

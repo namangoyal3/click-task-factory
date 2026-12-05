@@ -1,0 +1,11 @@
+{
+ "fail_to_pass": 8,
+ "pass_to_pass": 2434,
+ "patch_lines": 61,
+ "mutation": {
+  "mutants": 4,
+  "killed": 4,
+  "score": 1.0,
+  "survivors": []
+ }
+}

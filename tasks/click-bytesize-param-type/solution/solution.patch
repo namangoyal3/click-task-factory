@@ -1,0 +1,76 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..913f52b 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import BYTES as BYTES
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ec3ba6a 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -816,6 +817,43 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):
+         raise RuntimeError("Clamping is not supported for open bounds.")
+ 
+ 
++class ByteSize(ParamType[int]):
++    """Converts a human-readable size such as ``10MB`` or ``1.5GiB`` to an
++    integer number of bytes."""
++
++    name = "bytes"
++
++    _units: dict[str, int] = {
++        "": 1,
++        "b": 1,
++        "kb": 1000,
++        "mb": 1000**2,
++        "gb": 1000**3,
++        "tb": 1000**4,
++        "kib": 1024,
++        "mib": 1024**2,
++        "gib": 1024**3,
++        "tib": 1024**4,
++    }
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        if isinstance(value, int) and not isinstance(value, bool):
++            return value
++
++        match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]*)\s*", str(value))
++        factor = self._units.get(match.group(2).lower()) if match else None
++
++        if match is None or factor is None:
++            self.fail(_("{value!r} is not a valid byte size.").format(value=value), param, ctx)
++
++        return int(float(match.group(1)) * factor)
++
++    def __repr__(self) -> str:
++        return "BYTES"
++
++
+ class BoolParamType(ParamType[bool]):
+     name = "boolean"
+ 
+@@ -1425,6 +1463,7 @@ FLOAT: t.Final[FloatParamType] = FloatParamType()
+ #: A boolean parameter.  This is the default for boolean flags.  This can
+ #: also be selected by using ``bool`` as a type.
+ BOOL: t.Final[BoolParamType] = BoolParamType()
++BYTES: t.Final[ByteSize] = ByteSize()
+ 
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()

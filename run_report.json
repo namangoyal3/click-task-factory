@@ -1,0 +1,63 @@
+{
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "provider": "replay",
+ "accepted": [
+  {
+   "id": "bytesize-param-type",
+   "f2p": 20,
+   "mutation": {
+    "mutants": 10,
+    "killed": 10,
+    "score": 1.0,
+    "survivors": []
+   },
+   "dir": "/downloads/innodata/out/tasks/click-bytesize-param-type"
+  },
+  {
+   "id": "duration-param-type",
+   "f2p": 20,
+   "mutation": {
+    "mutants": 6,
+    "killed": 6,
+    "score": 1.0,
+    "survivors": []
+   },
+   "dir": "/downloads/innodata/out/tasks/click-duration-param-type"
+  },
+  {
+   "id": "echo-table-helper",
+   "f2p": 11,
+   "mutation": {
+    "mutants": 8,
+    "killed": 8,
+    "score": 1.0,
+    "survivors": []
+   },
+   "dir": "/downloads/innodata/out/tasks/click-echo-table-helper"
+  },
+  {
+   "id": "group-command-aliases",
+   "f2p": 6,
+   "mutation": {
+    "mutants": 5,
+    "killed": 5,
+    "score": 1.0,
+    "survivors": []
+   },
+   "dir": "/downloads/innodata/out/tasks/click-group-command-aliases"
+  },
+  {
+   "id": "prompt-max-attempts",
+   "f2p": 8,
+   "mutation": {
+    "mutants": 4,
+    "killed": 4,
+    "score": 1.0,
+    "survivors": []
+   },
+   "dir": "/downloads/innodata/out/tasks/click-prompt-max-attempts"
+  }
+ ],
+ "rejected": [],
+ "seconds": 34.3
+}

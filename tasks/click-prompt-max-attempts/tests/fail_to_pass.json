@@ -1,0 +1,10 @@
+[
+ "tests.test_prompt_max_attempts::test_abort_after_n_failures",
+ "tests.test_prompt_max_attempts::test_confirmation_mismatch_not_counted",
+ "tests.test_prompt_max_attempts::test_empty_default_not_counted",
+ "tests.test_prompt_max_attempts::test_empty_without_default_not_counted",
+ "tests.test_prompt_max_attempts::test_invalid_max_attempts[-1]",
+ "tests.test_prompt_max_attempts::test_invalid_max_attempts[0]",
+ "tests.test_prompt_max_attempts::test_single_attempt",
+ "tests.test_prompt_max_attempts::test_valid_on_last_attempt"
+]

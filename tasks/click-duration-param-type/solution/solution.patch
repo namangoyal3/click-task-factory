@@ -1,0 +1,99 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..c2add84 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DURATION as DURATION
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5d19ec1 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -816,6 +818,60 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):
+         raise RuntimeError("Clamping is not supported for open bounds.")
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """Converts compact duration strings such as ``1h30m`` to
++    :class:`datetime.timedelta`."""
++
++    name = "duration"
++
++    _segments = re.compile(r"(\d+(?:\.\d+)?)\s*([dhms])", re.IGNORECASE)
++    _order = "dhms"
++    _seconds = {"d": 86400, "h": 3600, "m": 60, "s": 1}
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        if isinstance(value, (int, float)) and not isinstance(value, bool):
++            return timedelta(seconds=value)
++
++        text = str(value).strip()
++
++        if re.fullmatch(r"\d+(?:\.\d+)?", text):
++            return timedelta(seconds=float(text))
++
++        total = 0.0
++        pos = 0
++        last = -1
++        valid = bool(text)
++
++        while valid and pos < len(text):
++            m = self._segments.match(text, pos)
++            if m is None:
++                valid = False
++                break
++            unit = m.group(2).lower()
++            index = self._order.index(unit)
++            if index <= last:
++                valid = False
++                break
++            last = index
++            total += float(m.group(1)) * self._seconds[unit]
++            pos = m.end()
++            while pos < len(text) and text[pos].isspace():
++                pos += 1
++
++        if not valid:
++            self.fail(_("{value!r} is not a valid duration.").format(value=value), param, ctx)
++
++        return timedelta(seconds=total)
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class BoolParamType(ParamType[bool]):
+     name = "boolean"
+ 
+@@ -1425,6 +1481,7 @@ FLOAT: t.Final[FloatParamType] = FloatParamType()
+ #: A boolean parameter.  This is the default for boolean flags.  This can
+ #: also be selected by using ``bool`` as a type.
+ BOOL: t.Final[BoolParamType] = BoolParamType()
++DURATION: t.Final[Duration] = Duration()
+ 
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()

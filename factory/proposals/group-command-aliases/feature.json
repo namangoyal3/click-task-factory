@@ -1,0 +1,37 @@
+{
+ "id": "group-command-aliases",
+ "title": "Command aliases for groups",
+ "instruction": "# Add command aliases to `click.Group`\n\nAllow commands in a group to be invoked by alternative names.\n\nAPI:\n- `Group.command(..., aliases=[...])` and `Group.group(..., aliases=[...])` accept an `aliases` keyword (a list of strings). It is consumed by the group and is not passed to the command class.\n- `Group.add_alias(alias, name)` registers `alias` for the already-registered command `name`. It raises `KeyError` if `name` is not registered and `ValueError` if `alias` is already a command name or an alias.\n- `Group.aliases` is a `dict[str, str]` mapping alias -> canonical command name (empty by default).\n\nBehavior:\n- `Group.get_command(ctx, alias)` returns the aliased command. Invoking `cli ls` runs the command registered as `list`.\n- `Group.list_commands` returns canonical names only, so aliases do not appear in the `Commands:` section of `--help`.\n- In the help output, a command that has aliases shows them after its name in the `Commands:` listing, formatted `list (ls)`; with several aliases `list (ls, l)`, in registration order. Commands with no aliases are unchanged.\n- The context's `info_name` for an aliased invocation is the canonical command name (`list`), not the alias.\n",
+ "edits": [
+  {
+   "file": "src/click/core.py",
+   "old": "        return self.commands.get(cmd_name)\n\n    def list_commands(self, ctx: Context) -> list[str]:\n        \"\"\"Returns a list of subcommand names in the order they should appear.\"\"\"\n        return sorted(self.commands)\n",
+   "new": "        return self.commands.get(self.aliases.get(cmd_name, cmd_name))\n\n    def add_alias(self, alias: str, name: str) -> None:\n        \"\"\"Register ``alias`` as another name for the command ``name``.\"\"\"\n        if name not in self.commands:\n            raise KeyError(name)\n\n        if alias in self.commands or alias in self.aliases:\n            raise ValueError(f\"{alias!r} is already registered in this group.\")\n\n        self.aliases[alias] = name\n\n    def list_commands(self, ctx: Context) -> list[str]:\n        \"\"\"Returns a list of subcommand names in the order they should appear.\"\"\"\n        return sorted(self.commands)\n"
+  },
+  {
+   "file": "src/click/core.py",
+   "old": "        def decorator(f: t.Callable[..., t.Any]) -> Command:\n            cmd: Command = command(*args, **kwargs)(f)\n            self.add_command(cmd)\n            return cmd\n",
+   "new": "        aliases = kwargs.pop(\"aliases\", None) or []\n\n        def decorator(f: t.Callable[..., t.Any]) -> Command:\n            cmd: Command = command(*args, **kwargs)(f)\n            self.add_command(cmd)\n            for alias in aliases:\n                self.add_alias(alias, cmd.name)  # type: ignore[arg-type]\n            return cmd\n"
+  },
+  {
+   "file": "src/click/core.py",
+   "old": "        self.commands = commands\n",
+   "new": "        self.commands = commands\n        #: Maps alias -> canonical command name.\n        self.aliases: dict[str, str] = {}\n"
+  },
+  {
+   "file": "src/click/core.py",
+   "old": "        def decorator(f: t.Callable[..., t.Any]) -> Group:\n            cmd: Group = group(*args, **kwargs)(f)\n            self.add_command(cmd)\n            return cmd\n",
+   "new": "        aliases = kwargs.pop(\"aliases\", None) or []\n\n        def decorator(f: t.Callable[..., t.Any]) -> Group:\n            cmd: Group = group(*args, **kwargs)(f)\n            self.add_command(cmd)\n            for alias in aliases:\n                self.add_alias(alias, cmd.name)  # type: ignore[arg-type]\n            return cmd\n"
+  },
+  {
+   "file": "src/click/core.py",
+   "old": "        return cmd_name if cmd else None, cmd, args[1:]\n\n    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:\n        \"\"\"Return a list of completions for the incomplete value. Looks\n        at the names of options, subcommands, and chained\n        multi-commands.",
+   "new": "        canonical = self.aliases.get(cmd_name, cmd_name)\n        return canonical if cmd else None, cmd, args[1:]\n\n    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:\n        \"\"\"Return a list of completions for the incomplete value. Looks\n        at the names of options, subcommands, and chained\n        multi-commands."
+  },
+  {
+   "file": "src/click/core.py",
+   "old": "            limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)\n\n            rows = []\n            for subcommand, cmd in commands:\n                help = cmd.get_short_help_str(limit)\n                rows.append((subcommand, help))\n",
+   "new": "            labels = {}\n            for subcommand, _cmd in commands:\n                names = [a for a, target in self.aliases.items() if target == subcommand]\n                labels[subcommand] = (\n                    f\"{subcommand} ({', '.join(names)})\" if names else subcommand\n                )\n\n            limit = formatter.width - 6 - max(len(v) for v in labels.values())\n\n            rows = []\n            for subcommand, cmd in commands:\n                help = cmd.get_short_help_str(limit)\n                rows.append((labels[subcommand], help))\n"
+  }
+ ]
+}

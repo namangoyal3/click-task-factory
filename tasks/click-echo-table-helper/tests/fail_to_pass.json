@@ -1,0 +1,13 @@
+[
+ "tests.test_echo_table_helper::test_ansi_width_is_ignored",
+ "tests.test_echo_table_helper::test_bad_align",
+ "tests.test_echo_table_helper::test_basic_alignment",
+ "tests.test_echo_table_helper::test_empty_prints_nothing",
+ "tests.test_echo_table_helper::test_err_stream",
+ "tests.test_echo_table_helper::test_extra_cells_get_blank_headers",
+ "tests.test_echo_table_helper::test_headers_and_separator",
+ "tests.test_echo_table_helper::test_headers_only",
+ "tests.test_echo_table_helper::test_none_and_ragged_rows",
+ "tests.test_echo_table_helper::test_right_align",
+ "tests.test_echo_table_helper::test_short_align_pads_left"
+]

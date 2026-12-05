@@ -1,0 +1,22 @@
+[
+ "tests.test_duration_param_type::test_duration_strings[0.5s-expected6]",
+ "tests.test_duration_param_type::test_duration_strings[1.5h-expected5]",
+ "tests.test_duration_param_type::test_duration_strings[1D2H3M4S-expected4]",
+ "tests.test_duration_param_type::test_duration_strings[1h30m-expected2]",
+ "tests.test_duration_param_type::test_duration_strings[2d 4h-expected3]",
+ "tests.test_duration_param_type::test_duration_strings[5m-expected7]",
+ "tests.test_duration_param_type::test_duration_strings[90-expected1]",
+ "tests.test_duration_param_type::test_duration_strings[90s-expected0]",
+ "tests.test_duration_param_type::test_invalid[  ]",
+ "tests.test_duration_param_type::test_invalid[-5s]",
+ "tests.test_duration_param_type::test_invalid[1h 30]",
+ "tests.test_duration_param_type::test_invalid[1h1h]",
+ "tests.test_duration_param_type::test_invalid[30m1h]",
+ "tests.test_duration_param_type::test_invalid[5x]",
+ "tests.test_duration_param_type::test_invalid[]",
+ "tests.test_duration_param_type::test_invalid[abc]",
+ "tests.test_duration_param_type::test_invalid[h]",
+ "tests.test_duration_param_type::test_name_and_repr",
+ "tests.test_duration_param_type::test_option_integration",
+ "tests.test_duration_param_type::test_passthrough_and_numbers"
+]

@@ -1,0 +1,85 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..cf6a14c 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -68,6 +68,7 @@ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
+ from .utils import echo as echo
++from .utils import echo_table as echo_table
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+ from .utils import open_file as open_file
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..b781f26 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -17,6 +17,7 @@ from ._compat import binary_streams
+ from ._compat import open_stream
+ from ._compat import should_strip_ansi
+ from ._compat import strip_ansi
++from ._compat import term_len
+ from ._compat import text_streams
+ from ._compat import WIN
+ from .globals import resolve_color_default
+@@ -237,6 +238,60 @@ class _KeepOpenFile:
+         return iter(self._file)
+ 
+ 
++def echo_table(
++    rows: cabc.Iterable[cabc.Iterable[t.Any]],
++    headers: cabc.Sequence[t.Any] | None = None,
++    *,
++    file: t.IO[t.Any] | None = None,
++    err: bool = False,
++    color: bool | None = None,
++    align: str | None = None,
++) -> None:
++    """Print rows as a column-aligned text table."""
++    align = align or ""
++
++    if any(c not in "lr" for c in align):
++        raise ValueError("align may only contain 'l' and 'r'")
++
++    def to_cell(x: t.Any) -> str:
++        return "" if x is None else str(x)
++
++    body = [[to_cell(c) for c in row] for row in rows]
++    head = [to_cell(c) for c in headers] if headers is not None else None
++    ncols = max([len(r) for r in body] + [len(head) if head else 0], default=0)
++
++    if ncols == 0:
++        return
++
++    def pad_row(row: list[str]) -> list[str]:
++        return row + [""] * (ncols - len(row))
++
++    body = [pad_row(r) for r in body]
++
++    if head is not None:
++        head = pad_row(head)
++
++    widths = [
++        max(term_len(r[i]) for r in ([head] if head else []) + body)
++        for i in range(ncols)
++    ]
++
++    def fmt(row: list[str]) -> str:
++        parts = []
++        for i, cell in enumerate(row):
++            gap = " " * (widths[i] - term_len(cell))
++            right = i < len(align) and align[i] == "r"
++            parts.append(gap + cell if right else cell + gap)
++        return "  ".join(parts).rstrip()
++
++    if head is not None:
++        echo(fmt(head), file=file, err=err, color=color)
++        echo("  ".join("-" * w for w in widths), file=file, err=err, color=color)
++
++    for row in body:
++        echo(fmt(row), file=file, err=err, color=color)
++
++
+ def echo(
+     message: object = None,
+     file: t.IO[t.Any] | None = None,

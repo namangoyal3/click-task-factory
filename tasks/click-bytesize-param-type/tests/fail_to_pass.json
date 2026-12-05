@@ -1,0 +1,22 @@
+[
+ "tests.test_bytesize_param_type::test_bytes_conversion[  3TB -3000000000000]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[0-0]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[1 kb-1000]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[1.5 MiB-1572864]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[1.5KB-1500]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[1KB-1000]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[1KiB-1024]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[2MB-2000000]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[2gib-2147483648]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[512-512]",
+ "tests.test_bytesize_param_type::test_bytes_conversion[512B-512]",
+ "tests.test_bytesize_param_type::test_int_passthrough",
+ "tests.test_bytesize_param_type::test_invalid[-5MB]",
+ "tests.test_bytesize_param_type::test_invalid[1.2.3KB]",
+ "tests.test_bytesize_param_type::test_invalid[10XB]",
+ "tests.test_bytesize_param_type::test_invalid[MB]",
+ "tests.test_bytesize_param_type::test_invalid[]",
+ "tests.test_bytesize_param_type::test_invalid[ten]",
+ "tests.test_bytesize_param_type::test_name_and_repr",
+ "tests.test_bytesize_param_type::test_option_integration"
+]

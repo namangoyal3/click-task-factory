@@ -1,0 +1,37 @@
+{
+ "id": "prompt-max-attempts",
+ "title": "click.prompt max_attempts",
+ "instruction": "# Let `click.prompt` give up after a number of invalid answers\n\nAdd a keyword-only style parameter `max_attempts: int | None = None` to `click.prompt` (last parameter, after `show_choices`).\n\nBehavior:\n- `None` (the default) keeps today's behavior: prompt until a valid answer is entered or the user aborts.\n- When an integer N >= 1 is given, count each answer that fails conversion (the `UsageError` branch that already prints `Error: ...`). After the Nth failed answer, print the usual `Error: ...` line for it and then raise `click.Abort` instead of prompting again.\n- A valid answer on or before attempt N is returned normally. Empty input that falls back to a default is a valid attempt and is not counted as a failure; empty input with no default does not count as an attempt either.\n- When the answer is accepted but a `confirmation_prompt` mismatch happens (\"The two entered values do not match.\"), that does not count toward `max_attempts`.\n- `max_attempts` values below 1 raise `ValueError(\"max_attempts must be at least 1\")` immediately, before any prompt is shown.\n",
+ "edits": [
+  {
+   "file": "src/click/termui.py",
+   "old": "    err: bool = False,\n    show_choices: bool = True,\n) -> str: ...\n",
+   "new": "    err: bool = False,\n    show_choices: bool = True,\n    max_attempts: int | None = None,\n) -> str: ...\n"
+  },
+  {
+   "file": "src/click/termui.py",
+   "old": "    err: bool = False,\n    show_choices: bool = True,\n) -> V: ...\n",
+   "new": "    err: bool = False,\n    show_choices: bool = True,\n    max_attempts: int | None = None,\n) -> V: ...\n"
+  },
+  {
+   "file": "src/click/termui.py",
+   "old": "    err: bool = False,\n    show_choices: bool = True,\n) -> V:\n    \"\"\"Prompts a user for input.",
+   "new": "    err: bool = False,\n    show_choices: bool = True,\n    max_attempts: int | None = None,\n) -> V:\n    \"\"\"Prompts a user for input."
+  },
+  {
+   "file": "src/click/termui.py",
+   "old": "    .. versionchanged:: 8.5.0\n        Generically typed",
+   "new": "    :param max_attempts: give up and raise :exc:`Abort` after this many\n                         answers that fail conversion. ``None`` prompts\n                         until a valid answer is given.\n\n    .. versionchanged:: 8.5.0\n        Generically typed"
+  },
+  {
+   "file": "src/click/termui.py",
+   "old": "    def prompt_func(text: str) -> str:\n        f = hidden_prompt_func if hide_input else visible_prompt_func",
+   "new": "    if max_attempts is not None and max_attempts < 1:\n        raise ValueError(\"max_attempts must be at least 1\")\n\n    failures = 0\n\n    def prompt_func(text: str) -> str:\n        f = hidden_prompt_func if hide_input else visible_prompt_func"
+  },
+  {
+   "file": "src/click/termui.py",
+   "old": "            echo(_(\"Error: {message}\").format(message=message), err=err)\n            continue\n        if not confirmation_prompt:",
+   "new": "            echo(_(\"Error: {message}\").format(message=message), err=err)\n            failures += 1\n            if max_attempts is not None and failures >= max_attempts:\n                raise Abort() from None\n            continue\n        if not confirmation_prompt:"
+  }
+ ]
+}

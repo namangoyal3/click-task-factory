@@ -1,0 +1,8 @@
+#!/bin/bash
+# Runs inside /app (repo at base_commit). Writes the Harbor reward.
+mkdir -p /logs/verifier
+cd /app
+cp /tests/test_echo_table_helper.py tests/test_echo_table_helper.py
+python -m pytest -q -p no:cacheprovider --junitxml=/tmp/junit.xml tests >/logs/verifier/pytest.log 2>&1
+python /tests/grade.py /tmp/junit.xml /tests/fail_to_pass.json /tests/pass_to_pass.json > /logs/verifier/reward.txt
+cat /logs/verifier/reward.txt
