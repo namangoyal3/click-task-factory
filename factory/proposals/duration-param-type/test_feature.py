@@ -51,3 +51,15 @@ def test_option_integration():
     r = CliRunner().invoke(cli, ["--every", "30s1m"])
     assert r.exit_code == 2
     assert "'30s1m' is not a valid duration." in r.output
+
+
+def test_passthrough_and_numeric_inputs():
+    td = timedelta(minutes=7)
+    assert click.DURATION.convert(td, None, None) is td
+    assert click.DURATION.convert(90, None, None) == timedelta(seconds=90)
+    assert click.DURATION.convert(1.5, None, None) == timedelta(seconds=1.5)
+
+
+def test_bool_rejected():
+    with pytest.raises(click.BadParameter):
+        click.DURATION.convert(True, None, None)

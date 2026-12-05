@@ -4,60 +4,65 @@
  "accepted": [
   {
    "id": "bytesize-param-type",
-   "f2p": 20,
+   "f2p": 26,
    "mutation": {
-    "mutants": 10,
-    "killed": 10,
+    "mutants": 15,
+    "killed": 15,
+    "invalid_discarded": 0,
     "score": 1.0,
     "survivors": []
    },
-   "dir": "/downloads/innodata/out/tasks/click-bytesize-param-type"
+   "dir": "tasks/click-bytesize-param-type"
   },
   {
    "id": "duration-param-type",
-   "f2p": 20,
+   "f2p": 22,
    "mutation": {
-    "mutants": 6,
-    "killed": 6,
+    "mutants": 19,
+    "killed": 19,
+    "invalid_discarded": 0,
     "score": 1.0,
     "survivors": []
    },
-   "dir": "/downloads/innodata/out/tasks/click-duration-param-type"
+   "dir": "tasks/click-duration-param-type"
   },
   {
    "id": "echo-table-helper",
-   "f2p": 11,
+   "f2p": 13,
    "mutation": {
-    "mutants": 8,
-    "killed": 8,
+    "mutants": 18,
+    "killed": 18,
+    "invalid_discarded": 0,
     "score": 1.0,
     "survivors": []
    },
-   "dir": "/downloads/innodata/out/tasks/click-echo-table-helper"
+   "dir": "tasks/click-echo-table-helper"
   },
   {
    "id": "group-command-aliases",
    "f2p": 6,
    "mutation": {
-    "mutants": 5,
-    "killed": 5,
+    "mutants": 9,
+    "killed": 9,
+    "invalid_discarded": 0,
     "score": 1.0,
     "survivors": []
    },
-   "dir": "/downloads/innodata/out/tasks/click-group-command-aliases"
+   "dir": "tasks/click-group-command-aliases"
   },
   {
    "id": "prompt-max-attempts",
    "f2p": 8,
    "mutation": {
-    "mutants": 4,
-    "killed": 4,
+    "mutants": 10,
+    "killed": 10,
+    "invalid_discarded": 0,
     "score": 1.0,
     "survivors": []
    },
-   "dir": "/downloads/innodata/out/tasks/click-prompt-max-attempts"
+   "dir": "tasks/click-prompt-max-attempts"
   }
  ],
  "rejected": [],
- "seconds": 34.3
+ "seconds": 66.0
 }

@@ -620,7 +620,7 @@
  "tests.test_deprecations::test_attr_deprecated[click-BaseCommand-_BaseCommand]",
  "tests.test_deprecations::test_attr_deprecated[click-MultiCommand-_MultiCommand]",
  "tests.test_deprecations::test_attr_deprecated[click-OptionParser-_OptionParser]",
- "tests.test_deprecations::test_attr_deprecated[click-__version__-8.6.0.dev0]",
+ "tests.test_deprecations::test_attr_deprecated[click-__version__-8.5.1]",
  "tests.test_deprecations::test_attr_deprecated[click-get_binary_stream-_get_binary_stream]",
  "tests.test_deprecations::test_attr_deprecated[click-get_text_stream-_get_text_stream]",
  "tests.test_deprecations::test_attr_deprecated[click.core-BaseCommand-_BaseCommand]",

@@ -182,42 +182,81 @@ def variation_gate(done, cand):
 # ---------------------------------------------------------------- stage 6
 MUTATORS = [
     (r"\b>=\b", "<"), (r"\b<=\b", ">"), (r" == ", " != "), (r" != ", " == "), (r"\bTrue\b", "False"),
-    (r"\bnot ", ""), (r" and ", " or "), (r" or ", " and "), (r"\b1000\b", "999"), (r"\b1024\b", "1000"),
-    (r"\[0\]", "[-1]"), (r" \+= ", " -= "), (r"\+ 1\b", "+ 2"), (r" < ", " <= "), (r" > ", " >= "),
+    (r"\bFalse\b", "True"), (r"\bnot ", ""), (r" and ", " or "), (r" or ", " and "), (r"\b1000\b", "999"),
+    (r"\b1024\b", "1000"), (r"\[0\]", "[-1]"), (r" \+= ", " -= "), (r"\+ 1\b", "+ 2"), (r" < ", " <= "),
+    (r" > ", " >= "), (r"\bis None\b", "is not None"), (r"\bis not None\b", "is None"), (r" - 1\b", " + 1"),
+    (r"\breturn (?!None\b)\S.*$", "return None"),
+    (r"^(\s*)(raise|continue|break)\b.*$", r"\1pass"),
 ]
 
 
-def mutation_test(wd: Workdir, tfile: str, prop, limit=40):
-    """Re-apply the solution, mutate added lines one at a time, require the new tests to fail."""
-    added = []  # (file, line_no, text) from the solution diff
+def _valid_python(path) -> bool:
+    try:
+        compile(path.read_text(), str(path), "exec")
+        return True
+    except SyntaxError:
+        return False
+
+
+def mutation_test(wd: Workdir, tfile: str, prop, limit=60):
+    """Apply every applicable mutator to each added line (one mutant at a time) and require the new
+    tests to fail. Mutants that do not compile are discarded, not counted as kills."""
+    added = []  # (file, line, contiguous added block that contains it)
     cur = None
+    block = []
+
+    def flush():
+        for ln in block:
+            added.append((cur, ln, "\n".join(block)))
+        block.clear()
+
     for line in wd.diff().splitlines():
+        if line.startswith("+") and not line.startswith("+++") and cur and cur.endswith(".py"):
+            block.append(line[1:])
+            continue
+        flush()
         if line.startswith("+++ b/"):
             cur = line[6:]
-        elif line.startswith("+") and not line.startswith("+++") and cur:
-            added.append((cur, line[1:]))
-    killed = total = 0
+    flush()
+    killed = total = invalid = 0
     survivors = []
-    for fname, text in added:
-        if text.strip().startswith(("#", '"""', "'''")) or '"' in text and "fail(" in text:
+    (wd.path / tfile).write_text(prop["test_file"])  # the feature tests must be present while mutating
+    if not any(v == "passed" for v in wd.pytest([tfile]).values()):
+        raise RuntimeError("mutation run: feature tests did not pass on the unmutated solution")
+    for fname, text, blk in added:
+        if text.strip().startswith(("#", ":", '"""', "'''")) or '"' in text and "fail(" in text:
             continue
         for pat, rep in MUTATORS:
-            if re.search(pat, text) and total < limit:
-                f = wd.path / fname
-                orig = f.read_text()
-                mutated_line = re.sub(pat, rep, text, count=1)
-                if orig.count(text) < 1 or mutated_line == text:
-                    continue
-                f.write_text(orig.replace(text, mutated_line, 1))
-                res = wd.pytest([tfile], extra=["-x"])
+            if total >= limit or not re.search(pat, text, flags=re.M):
+                continue
+            f = wd.path / fname
+            orig = f.read_text()
+            m = re.search(pat, text, flags=re.M)
+            if m.group(0).strip() and text[: m.start()].count('"') % 2:  # inside a string literal
+                continue
+            mutated_line = re.sub(pat, rep, text, count=1, flags=re.M)
+            at = orig.find(blk)
+            if at < 0 or mutated_line == text:
+                continue
+            at += blk.index(text)  # mutate the added line itself, not an identical line elsewhere
+            f.write_text(orig[:at] + mutated_line + orig[at + len(text):])
+            if not _valid_python(f):
                 f.write_text(orig)
-                total += 1
-                if any(v == "failed" for v in res.values()) or not res:
-                    killed += 1
-                else:
-                    survivors.append(f"{fname}: {text.strip()} -> {mutated_line.strip()}")
-                break
-    return {"mutants": total, "killed": killed, "score": round(killed / total, 3) if total else None, "survivors": survivors}
+                invalid += 1
+                continue
+            res = wd.pytest([tfile], extra=["-x"])
+            f.write_text(orig)
+            total += 1
+            if not res:  # tests did not run at all: not evidence of anything
+                total -= 1
+                invalid += 1
+            elif any(v == "failed" for v in res.values()):
+                killed += 1
+            else:
+                survivors.append(f"{fname}: {text.strip()} -> {mutated_line.strip()}")
+    (wd.path / tfile).unlink()
+    return {"mutants": total, "killed": killed, "invalid_discarded": invalid,
+            "score": round(killed / total, 3) if total else None, "survivors": survivors}
 
 
 # ---------------------------------------------------------------- stage 7

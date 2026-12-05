@@ -28,12 +28,14 @@ Base commit: `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (tag 8.5.1). Recorded in
 | 3 | realize | edit anchors must match exactly once in a fresh checkout |
 | 4 | validate | new tests fail on the base, all pass with the solution, none of the existing tests regress |
 | 5 | variation | rejects a task whose instruction overlaps another by Jaccard > 0.5 or that adds the same new symbols |
-| 6 | mutation | mutates each added line (operators, constants, booleans); at least 70% of mutants must be caught by the new tests |
+| 6 | mutation | mutates each added Python line of the solution (comparison/boolean operators, constants, `is None`, return values, `raise`/`continue`/`break` removal; string literals and docstrings are skipped). Mutants that do not compile are discarded. At least 70% of the rest must be caught by the new tests |
 | 7 | package | writes `instruction.md`, `solution/`, `tests/` (with `fail_to_pass.json`, `pass_to_pass.json`, `grade.py`, `test.sh`), `environment/Dockerfile`, `task.toml` |
 
 Reward follows the spec: any regression gives 0.0, otherwise the share of passing feature tests.
 
 ## Honesty notes
+
+- Mutation scores: an earlier revision of the mutation stage deleted the feature test file before mutating, so every mutant looked "killed" and the reported 100% was meaningless. Fixed in this revision (tests are restored and must pass unmutated; a mutant only counts as killed if a test actually fails; the mutated line is the added one, not a look-alike elsewhere in the file). The corrected run found survivors, the tests were strengthened, and the current numbers are in `run_report.json` (71 mutants, all killed after the test additions; counts per task in each `factory_report.json`).
 
 - The five sample proposals in `factory/proposals/` were written by an AI coding agent and recorded, then replayed. The `llm` provider uses the same schema but was not exercised in the sample run.
 - `validate_local.py` is a Docker-free stand-in. Harbor results in `validation/` are the authority.

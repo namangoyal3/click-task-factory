@@ -70,3 +70,18 @@ def test_err_stream():
 
     r = CliRunner().invoke(cli)
     assert r.output == "a  b\n"
+
+
+def test_default_goes_to_stdout_not_stderr():
+    @click.command()
+    def cli():
+        click.echo_table([["a", "b"]])
+
+    r = CliRunner().invoke(cli)
+    assert r.stdout == "a  b\n"
+    assert r.stderr == ""
+
+
+def test_bad_align_message():
+    with pytest.raises(ValueError, match="align may only contain 'l' and 'r'"):
+        click.echo_table([["a"]], align="lx")

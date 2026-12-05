@@ -3,8 +3,9 @@
  "pass_to_pass": 2434,
  "patch_lines": 61,
  "mutation": {
-  "mutants": 4,
-  "killed": 4,
+  "mutants": 10,
+  "killed": 10,
+  "invalid_discarded": 0,
   "score": 1.0,
   "survivors": []
  }

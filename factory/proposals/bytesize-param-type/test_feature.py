@@ -50,3 +50,24 @@ def test_option_integration():
     r = CliRunner().invoke(cli, ["--limit", "2QB"])
     assert r.exit_code == 2
     assert "'2QB' is not a valid byte size." in r.output
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("1GB", 1000**3),
+        ("1TB", 1000**4),
+        ("1TiB", 1024**4),
+        ("3gib", 3 * 1024**3),
+        ("1 mb", 1000**2),
+    ],
+)
+def test_all_units(text, expected):
+    assert click.BYTES.convert(text, None, None) == expected
+
+
+def test_int_passthrough_and_bool_rejected():
+    assert click.BYTES.convert(2048, None, None) == 2048
+    assert click.BYTES.convert(0, None, None) == 0
+    with pytest.raises(click.BadParameter):
+        click.BYTES.convert(True, None, None)

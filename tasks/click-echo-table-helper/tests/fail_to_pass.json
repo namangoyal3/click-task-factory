@@ -1,7 +1,9 @@
 [
  "tests.test_echo_table_helper::test_ansi_width_is_ignored",
  "tests.test_echo_table_helper::test_bad_align",
+ "tests.test_echo_table_helper::test_bad_align_message",
  "tests.test_echo_table_helper::test_basic_alignment",
+ "tests.test_echo_table_helper::test_default_goes_to_stdout_not_stderr",
  "tests.test_echo_table_helper::test_empty_prints_nothing",
  "tests.test_echo_table_helper::test_err_stream",
  "tests.test_echo_table_helper::test_extra_cells_get_blank_headers",

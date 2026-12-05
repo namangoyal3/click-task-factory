@@ -1,4 +1,9 @@
 [
+ "tests.test_bytesize_param_type::test_all_units[1 mb-1000000]",
+ "tests.test_bytesize_param_type::test_all_units[1GB-1000000000]",
+ "tests.test_bytesize_param_type::test_all_units[1TB-1000000000000]",
+ "tests.test_bytesize_param_type::test_all_units[1TiB-1099511627776]",
+ "tests.test_bytesize_param_type::test_all_units[3gib-3221225472]",
  "tests.test_bytesize_param_type::test_bytes_conversion[  3TB -3000000000000]",
  "tests.test_bytesize_param_type::test_bytes_conversion[0-0]",
  "tests.test_bytesize_param_type::test_bytes_conversion[1 kb-1000]",
@@ -11,6 +16,7 @@
  "tests.test_bytesize_param_type::test_bytes_conversion[512-512]",
  "tests.test_bytesize_param_type::test_bytes_conversion[512B-512]",
  "tests.test_bytesize_param_type::test_int_passthrough",
+ "tests.test_bytesize_param_type::test_int_passthrough_and_bool_rejected",
  "tests.test_bytesize_param_type::test_invalid[-5MB]",
  "tests.test_bytesize_param_type::test_invalid[1.2.3KB]",
  "tests.test_bytesize_param_type::test_invalid[10XB]",

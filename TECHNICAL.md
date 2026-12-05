@@ -14,4 +14,4 @@
 
 **AI tools declared.** Task proposals (instructions, solutions, tests) were written by an AI coding agent (Anthropic Claude-based assistant) working for the participant, then run through the gates above. The optional `llm` provider is untested.
 
-**Known limits.** Replay-mode proposals are fixed; a live model would produce other tasks. Mutation operators are simple. Harbor validation evidence is listed in `validation/`.
+**Known limits.** Replay-mode proposals are fixed; a live model would produce other tasks. Mutation operators are simple, line-level and Python-only, and 100% is a result of test strengthening after a first honest run exposed survivors (an earlier version of the stage had a bug that inflated scores; see README). Harbor validation evidence is listed in `validation/`.
