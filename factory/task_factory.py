@@ -261,7 +261,7 @@ def mutation_test(wd: Workdir, tfile: str, prop, limit=60):
 
 # ---------------------------------------------------------------- stage 7
 DOCKERFILE = """FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends git patch && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git patch less && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN git clone https://github.com/pallets/click /app \\
  && git checkout {commit} \\
@@ -313,7 +313,7 @@ TEST_SH = """#!/bin/bash
 mkdir -p /logs/verifier
 cd /app
 cp /tests/{tfile_name} tests/{tfile_name}
-python -m pytest -q -p no:cacheprovider --ignore=tests/test_utils/test_echo_via_pager.py --junitxml=/tmp/junit.xml tests >/logs/verifier/pytest.log 2>&1
+python -m pytest -q -p no:cacheprovider --junitxml=/tmp/junit.xml tests >/logs/verifier/pytest.log 2>&1
 python /tests/grade.py /tmp/junit.xml /tests/fail_to_pass.json /tests/pass_to_pass.json > /logs/verifier/reward.txt
 cat /logs/verifier/reward.txt
 """
