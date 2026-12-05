@@ -1,0 +1,21 @@
+name: debug-oracle
+on:
+  push:
+    paths: [".github/workflows/*dbg*.yml"]
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "harbor==0.25.*"
+      - name: oracle on one task, dump everything
+        run: |
+          set +e
+          harbor run -p tasks/click-bytesize-param-type -a oracle -k 1 -o jobs/dbg --no-delete -y 2>&1 | tail -30
+          d=$(find jobs/dbg -type d -name 'click-bytesize*' | head -1)
+          echo "#### ORACLE"; tail -c 1500 $d/agent/oracle.txt
+          echo "#### PYTEST TAIL"; tail -c 2500 $d/verifier/pytest.log
+          echo "#### TRIAL"; tail -c 1500 $d/trial.log
